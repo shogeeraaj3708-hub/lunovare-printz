@@ -5,12 +5,14 @@ import * as THREE from 'three'
 import { HERO_DESIGN } from '../../three/artwork'
 import { JerseyModel, type JerseyHandle } from '../../three/JerseyModel'
 import { StudioLights } from '../../three/StudioLights'
+import { StudioSet } from '../../three/StudioSet'
 import type { Rig } from './timeline'
 
 interface Props {
   rig: Rig
   active: boolean
   lowPower: boolean
+  ready: boolean
   onReady: () => void
   onProgress: (p: number) => void
   onLost: () => void
@@ -19,7 +21,6 @@ interface Props {
 const BLANK = new THREE.Color('#e9e7e3')
 const COLLAR = new THREE.Color(HERO_DESIGN.collar)
 const FOV = 28
-const VIEW = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))
 
 function Rigged({ rig, handle, group }: { rig: Rig; handle: RefObject<JerseyHandle | null>; group: RefObject<THREE.Group | null> }) {
   const pointer = useRef({ x: 0, y: 0 })
@@ -52,9 +53,11 @@ function Rigged({ rig, handle, group }: { rig: Rig; handle: RefObject<JerseyHand
     )
     g.position.y = Math.sin(t * 0.9) * 0.012 * f
 
-    const viewH = rig.dist * VIEW
-    const viewW = (viewH * size.width) / size.height
-    camera.position.set(rig.lookX - rig.shiftX * viewW, rig.lookY - rig.shiftY * viewH, rig.dist)
+    // a slightly raised camera shows the floor; pointer movement adds parallax
+    camera.position.set(rig.lookX + lean.current.x * 0.07 * f * rig.dist, rig.lookY + rig.dist * 0.065 - lean.current.y * 0.025 * f * rig.dist, rig.dist)
+    camera.lookAt(rig.lookX, rig.lookY, 0)
+    // lens shift: slides the picture across the screen while the tunnel stays centred on the jersey
+    ;(camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, -rig.shiftX * size.width, rig.shiftY * size.height, size.width, size.height)
 
     const u = h.uniforms
     u.uFabric.value = rig.fabric
@@ -89,12 +92,13 @@ function Progress({ onProgress }: { onProgress: (p: number) => void }) {
   return null
 }
 
-export default function JerseyScene({ rig, active, lowPower, onReady, onProgress, onLost }: Props) {
+export default function JerseyScene({ rig, active, lowPower, ready, onReady, onProgress, onLost }: Props) {
   const handle = useRef<JerseyHandle>(null)
   const group = useRef<THREE.Group>(null)
   const [loaded, setLoaded] = useState(false)
   const max = useMemo(() => Math.min(devicePixelRatio, lowPower ? 1.5 : 1.75), [lowPower])
   const [dpr, setDpr] = useState(max)
+  const [reflect, setReflect] = useState(!lowPower)
   const setHandle = useCallback((h: JerseyHandle) => {
     handle.current = h
     setLoaded(true)
@@ -105,13 +109,19 @@ export default function JerseyScene({ rig, active, lowPower, onReady, onProgress
       <Progress onProgress={onProgress} />
       <Canvas
         shadows={lowPower ? false : 'percentage'} dpr={dpr} frameloop={active ? 'always' : 'never'}
-        camera={{ fov: FOV, near: 0.05, far: 12, position: [0, 0, 2.15] }}
+        camera={{ fov: FOV, near: 0.05, far: 16, position: [0, 0, 2.15] }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.NeutralToneMapping }}
         onCreated={({ gl }) => gl.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onLost() })}
         style={{ pointerEvents: 'none' }}
       >
-        <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(Math.min(1, max), d - 0.25))} onIncline={() => setDpr((d) => Math.min(max, d + 0.25))} flipflops={3}>
+        <PerformanceMonitor onDecline={() => {
+          const floor = Math.min(1, max)
+          // sharpness goes first, then the mirror floor
+          if (dpr <= floor) setReflect(false)
+          setDpr(Math.max(floor, dpr - 0.25))
+        }} onIncline={() => setDpr((d) => Math.min(max, d + 0.25))} flipflops={3}>
           <StudioLights shadows={!lowPower} resolution={lowPower ? 128 : 256} />
+          <StudioSet levels={rig} reflect={reflect} on={ready} />
           <Suspense fallback={null}>
             <group ref={group}>
               <JerseyModel design={HERO_DESIGN} textureSize={lowPower ? 2048 : 4096} onReady={setHandle} />

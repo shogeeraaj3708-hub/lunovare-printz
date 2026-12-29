@@ -12,6 +12,7 @@ export const createRig = () => ({
   float: 1,
   key: 1, // key light level
   rim: 1,
+  glow: 1, warm: 1, wash: 1, // tunnel lights: brightness, then frame and wall colour from white (0) to orange (1)
   fabric: 0, stretch: 0,
   colour: 0, graphic: 0,
   logo: 0, sponsor: 0, frontNumber: 0, badges: 0, name: 0, number: 0,
@@ -22,9 +23,10 @@ export type Rig = ReturnType<typeof createRig>
 export function buildTimeline(root: HTMLElement, rig: Rig, mobile: boolean, square: boolean) {
   const q = gsap.utils.selector(root)
   const wide = (d: number) => d * (mobile ? 2 : square ? 1.16 : 1.04) // narrow screens need more distance to fit the sleeves
-  const side = mobile ? 0 : square ? 0.225 : 0.2
+  const lamp = (g: number) => g * (mobile ? 0.72 : 1) // the frames fill a phone screen, so they run dimmer
+  const side = mobile ? 0 : square ? 0.215 : 0.21
   const up = mobile ? 0.2 : -0.03 // desktop sits just below the navigation
-  Object.assign(rig, createRig(), { dist: wide(2.15), shiftX: side, shiftY: up })
+  Object.assign(rig, createRig(), { dist: wide(2.15), shiftX: side, shiftY: up, glow: lamp(1) })
 
   const tl = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
@@ -39,7 +41,7 @@ export function buildTimeline(root: HTMLElement, rig: Rig, mobile: boolean, squa
   hide('[data-stage="1"]', 9)
 
   // 2. eyelet: push in until the perforations are visible
-  tl.to(rig, { dist: mobile ? 0.46 : 0.42, lookX: 0.03, lookY: 0.02, rotY: -0.42, shiftX: mobile ? 0 : 0.12, shiftY: mobile ? 0.1 : 0, float: 0.15, key: 0.95, duration: 10 }, 11)
+  tl.to(rig, { dist: mobile ? 0.46 : 0.42, lookX: 0.03, lookY: 0.02, rotY: -0.42, shiftX: mobile ? 0 : 0.12, shiftY: mobile ? 0.1 : 0, float: 0.15, key: 0.95, glow: lamp(0.6), duration: 10 }, 11)
   tl.to(q('[data-scrim]'), { opacity: 1, duration: 5 }, 14)
   show('[data-stage="2"]', 18)
   tl.to(rig, { rotY: -0.22, lookX: 0.0, dist: '-=0.05', duration: 15, ease: 'none' }, 21)
@@ -47,7 +49,7 @@ export function buildTimeline(root: HTMLElement, rig: Rig, mobile: boolean, squa
 
   // 3. lycra: the weave changes, then the cloth is pulled and recovers
   tl.to(rig, { fabric: 1, duration: 5 }, 35)
-  tl.to(rig, { dist: wide(1.1) * (mobile ? 0.8 : 1), lookX: 0, lookY: 0.02, rotY: -0.3, shiftX: mobile ? 0 : 0.25, shiftY: mobile ? 0.17 : 0, key: 0.8, rim: 1.5, duration: 7 }, 35)
+  tl.to(rig, { dist: wide(1.1) * (mobile ? 0.8 : 1), lookX: 0, lookY: 0.02, rotY: -0.3, shiftX: mobile ? 0 : 0.25, shiftY: mobile ? 0.17 : 0, key: 0.8, rim: 1.5, glow: lamp(0.7), duration: 7 }, 35)
   show('[data-stage="3"]', 39)
   tl.to(rig, { stretch: 1, duration: 5, ease: 'power2.out' }, 42)
   tl.to(rig, { stretch: 0, duration: 3, ease: 'back.out(2.5)' }, 48)
@@ -56,7 +58,7 @@ export function buildTimeline(root: HTMLElement, rig: Rig, mobile: boolean, squa
   hide('[data-stage="3"]', 56)
 
   // 4. customisation: print, then logos, badges, name and number
-  tl.to(rig, { dist: wide(2.05), lookX: 0, lookY: 0, shiftX: side, shiftY: up, rotY: -0.28, float: 0.5, key: 1, rim: 1, fabric: 0, duration: 7 }, 57)
+  tl.to(rig, { dist: wide(2.05), lookX: 0, lookY: 0, shiftX: side, shiftY: up, rotY: -0.28, float: 0.5, key: 1, rim: 1, glow: lamp(0.55), warm: 0.08, wash: 0.2, fabric: 0, duration: 7 }, 57)
   tl.to(q('[data-scrim]'), { opacity: mobile ? 0 : 0.35, duration: 5 }, 58)
   show('[data-stage="4"]', 60)
   const items = q('[data-item]')
@@ -76,13 +78,14 @@ export function buildTimeline(root: HTMLElement, rig: Rig, mobile: boolean, squa
 
   // 5. final front-facing presentation
   tl.to(rig, { rotY: -Math.PI * 2, shiftX: 0, shiftY: mobile ? 0.08 : 0.03, dist: wide(2.25), float: 1, key: 1.15, rim: 1.4, duration: 7 }, 91)
-  tl.to(q('[data-scrim]'), { opacity: 0, duration: 4 }, 91)
+  tl.to(rig, { glow: lamp(1), warm: 0.12, wash: 1, duration: 6 }, 93)
+  tl.to(q('[data-scrim],[data-shade]'), { opacity: 0, duration: 4 }, 91)
   show('[data-stage="5"]', 95)
   tl.to({}, { duration: 5 }, 99)
 
   return () => {
     tl.scrollTrigger?.kill()
     tl.kill()
-    gsap.set(q('[data-stage],[data-item],[data-scrim],[data-cue]'), { clearProps: 'all' })
+    gsap.set(q('[data-stage],[data-item],[data-scrim],[data-shade],[data-cue]'), { clearProps: 'all' })
   }
 }

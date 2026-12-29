@@ -121,13 +121,16 @@ function ScrollHero({ onFail }: { onFail: () => void }) {
     <section id="home" ref={root} className="relative h-[760vh] md:h-[900vh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_68%_48%,#242424,#0b0b0b)] portrait:bg-[radial-gradient(ellipse_90%_45%_at_50%_32%,#242424,#0b0b0b)]" />
-        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} role="img"aria-label="Interactive 3D jersey that rotates and becomes customised as you scroll">
+        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} role="img" aria-label="Interactive 3D jersey that rotates and becomes customised as you scroll">
           <SceneBoundary onError={onFail}>
             <Suspense fallback={null}>
-              <JerseyScene rig={rig} active={active} lowPower={lowPower} onReady={onReady} onProgress={setProgress} onLost={onFail} />
+              <JerseyScene rig={rig} active={active} lowPower={lowPower} ready={ready} onReady={onReady} onProgress={setProgress} onLost={onFail} />
             </Suspense>
           </SceneBoundary>
         </div>
+        {/* keeps text readable over the lit set */}
+        <div data-shade aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgb(11_11_11/0.9)_0%,rgb(11_11_11/0.62)_30%,transparent_56%)] portrait:bg-[linear-gradient(0deg,#0b0b0b_40%,rgb(11_11_11/0.55)_54%,transparent_68%)]" />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-ink from-20% to-transparent portrait:h-36 portrait:from-45%" />
         <div data-scrim aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#0b0b0b_8%,rgb(11_11_11/0.86)_34%,transparent_62%)] opacity-0 portrait:bg-[linear-gradient(0deg,#0b0b0b_38%,rgb(11_11_11/0.8)_52%,transparent_70%)]" />
 
         <div data-stage="1" className={panel}><div className="wrap">{Intro()}</div></div>

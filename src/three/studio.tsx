@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
 import { HERO_DESIGN, type Design } from './artwork'
 import { JerseyModel, type JerseyHandle } from './JerseyModel'
+import { StudioSet } from './StudioSet'
 import { StudioLights } from './StudioLights'
 
 interface Shot {
@@ -17,6 +18,8 @@ interface Shot {
   size: [number, number]
   design: Design
   wall?: string
+  /** Stand the jersey in the hero's light tunnel. */
+  set?: { glow: number; warm: number; wash: number }
   rot?: [number, number, number]
   dist?: number
   look?: [number, number]
@@ -54,9 +57,9 @@ const SHOTS: Shot[] = [
   { name: 'back-blank', size: [1100, 1200], design: { ...black, name: '', number: '' }, rot: [0, Math.PI, 0], dist: 2.05, look: [0, 0], wall: dark },
   ...([['orange', '#ff5a00'], ['red', '#b3121d'], ['blue', '#1746b8'], ['green', '#0b6b43'], ['white', '#efede8']] as const).map(
     ([n, c]): Shot => ({ name: `colour-${n}`, size: [900, 900], design: swatch(c, c), rot: [0, -0.25, 0], dist: 2, decals: false, wall: dark })),
-  { name: 'hero-front', size: [1200, 1200], design: HERO_DESIGN, blank: true, rot: [0, -0.2, 0], dist: 2, wall: '#0b0b0b' },
-  { name: 'hero-custom', size: [1200, 1200], design: HERO_DESIGN, rot: [0, -0.2, 0], dist: 2, wall: '#0b0b0b' },
-  { name: 'social', size: [1200, 630], design: HERO_DESIGN, rot: [0, -0.3, 0], dist: 1.95, wall: dark, jpg: true },
+  { name: 'hero-front', size: [1200, 1200], design: HERO_DESIGN, blank: true, rot: [0, -0.2, 0], dist: 2.35, set: { glow: 0.85, warm: 1, wash: 1 } },
+  { name: 'hero-custom', size: [1200, 1200], design: HERO_DESIGN, rot: [0, -0.2, 0], dist: 2.35, set: { glow: 0.8, warm: 0.12, wash: 1 } },
+  { name: 'social', size: [1200, 630], design: HERO_DESIGN, rot: [0, -0.3, 0], dist: 2.2, set: { glow: 0.85, warm: 0.12, wash: 1 }, jpg: true },
 ]
 
 function Rig({ shot, save, done }: { shot: Shot; save: boolean; done: () => void }) {
@@ -74,7 +77,7 @@ function Rig({ shot, save, done }: { shot: Shot; save: boolean; done: () => void
     handle.collar.color.set(shot.blank ? '#e9e7e3' : shot.design.collar)
     const cam = camera as THREE.PerspectiveCamera
     const [lx, ly] = shot.look ?? [0, 0]
-    cam.position.set(lx, ly, shot.dist ?? 2.2)
+    cam.position.set(lx, ly + (shot.set ? 0.14 : 0), shot.dist ?? 2.2)
     cam.near = 0.05
     cam.aspect = shot.size[0] / shot.size[1]
     cam.updateProjectionMatrix()
@@ -82,7 +85,7 @@ function Rig({ shot, save, done }: { shot: Shot; save: boolean; done: () => void
     let n = 0
     const id = setInterval(async () => {
       gl.render(scene, cam)
-      if (++n < 4) return
+      if (++n < (shot.set ? 32 : 4)) return // the tunnel needs time to power up
       clearInterval(id)
       if (!save) return
       const type = shot.jpg ? 'image/jpeg' : 'image/webp'
@@ -98,6 +101,7 @@ function Rig({ shot, save, done }: { shot: Shot; save: boolean; done: () => void
       <group rotation={shot.rot}>
         <JerseyModel design={shot.design} textureSize={4096} onReady={ready} />
       </group>
+      {shot.set && <StudioSet levels={{ ...shot.set, dist: shot.dist ?? 2.2 }} reflect on />}
       {shot.wall && (
         <mesh position={[0, 0, -0.42]} receiveShadow>
           <planeGeometry args={[8, 8]} />
