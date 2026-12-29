@@ -4,7 +4,7 @@ export const site = {
   tagline: 'Custom sportswear. Your identity. Your design.',
 
   /** Digits only, with country code. */
-  whatsappNumber: '60142470264',
+  whatsappNumber: '60142479264',
 
   /** TODO: paste full profile links. Entries left empty show as "Coming soon". */
   socials: [
