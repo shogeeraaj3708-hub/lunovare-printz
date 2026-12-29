@@ -9,9 +9,14 @@ import { useMedia } from '../../hooks/useMedia'
 import { buildTimeline, createRig } from './timeline'
 
 const JerseyScene = lazy(async () => {
-  // artwork is drawn with Anton, so the font has to be ready first
-  await Promise.race([document.fonts.load('40px Anton'), new Promise((r) => setTimeout(r, 2500))])
-  return import('./JerseyScene')
+  // warm the cache so the model downloads alongside the code, not after it
+  fetch(asset('models/jersey.glb')).catch(() => {})
+  const [scene] = await Promise.all([
+    import('./JerseyScene'),
+    // artwork is drawn with Anton, so the font has to be ready first
+    document.fonts.load('40px Anton').catch(() => {}),
+  ])
+  return scene
 })
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }> {
@@ -102,11 +107,11 @@ function ScrollHero({ onFail }: { onFail: () => void }) {
     return () => { mq.removeEventListener('change', rebuild); squareMq.removeEventListener('change', rebuild); kill(); io.disconnect() }
   }, [rig])
 
-  // never hold visitors hostage to a slow connection
+  // give up on 3D if it takes too long, but never swap the layout under someone who has scrolled
   useEffect(() => {
     if (ready) return
     let seconds = 0 // counted only while visible: background tabs do not render
-    const id = setInterval(() => { if (!document.hidden && ++seconds >= 20) onFail() }, 1000)
+    const id = setInterval(() => { if (!document.hidden && ++seconds >= 45 && scrollY < 80) onFail() }, 1000)
     return () => clearInterval(id)
   }, [ready, onFail])
 
@@ -116,7 +121,7 @@ function ScrollHero({ onFail }: { onFail: () => void }) {
     <section id="home" ref={root} className="relative h-[760vh] md:h-[900vh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_68%_48%,#242424,#0b0b0b)] portrait:bg-[radial-gradient(ellipse_90%_45%_at_50%_32%,#242424,#0b0b0b)]" />
-        <div className="absolute inset-0" role="img" aria-label="Interactive 3D jersey that rotates and becomes customised as you scroll">
+        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} role="img"aria-label="Interactive 3D jersey that rotates and becomes customised as you scroll">
           <SceneBoundary onError={onFail}>
             <Suspense fallback={null}>
               <JerseyScene rig={rig} active={active} lowPower={lowPower} onReady={onReady} onProgress={setProgress} onLost={onFail} />
@@ -137,12 +142,10 @@ function ScrollHero({ onFail }: { onFail: () => void }) {
           Scroll to build your jersey <ArrowDown size={16} className="text-accent" />
         </div>
 
-        <div role="status" aria-hidden={ready} className={`absolute inset-0 z-10 grid place-items-center bg-ink transition-[opacity,visibility] duration-700 ${ready ? 'invisible opacity-0' : ''}`}>
-          <div className="w-56">
-            <p className="font-display text-2xl">LUNOVARE <span className="text-accent">PRINTZ</span></p>
-            <div className="mt-4 h-0.5 bg-line"><div className="h-full origin-left bg-accent transition-transform duration-500" style={{ transform: `scaleX(${Math.max(0.08, progress / 100)})` }} /></div>
-            <p className="sr-only">Loading the 3D jersey</p>
-          </div>
+        {/* loads where the jersey will appear, so the headline and buttons work immediately */}
+        <div role="status" className={`pointer-events-none absolute top-1/2 left-[70%] w-44 -translate-x-1/2 transition-[opacity,visibility] duration-500 portrait:top-[30%] portrait:left-1/2 ${ready ? 'invisible opacity-0' : ''}`}>
+          <p className="text-center text-sm text-soft">Loading 3D jersey</p>
+          <div className="mt-3 h-0.5 overflow-hidden bg-line"><div className="h-full origin-left animate-pulse bg-accent transition-transform duration-500" style={{ transform: `scaleX(${Math.max(0.15, progress / 100)})` }} /></div>
         </div>
       </div>
     </section>
