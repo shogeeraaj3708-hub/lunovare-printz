@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --color-ink: #0b0b0b;
+  --color-coal: #111111;
+  --color-accent: #ff5a00;
+  --color-soft: #a5a5a5;
+  --color-muted: #666666;
+  --color-line: #262626;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { background: var(--color-ink); scroll-padding-top: 4.5rem; }
+  body { background: var(--color-ink); color: #fff; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
+  button, summary { cursor: pointer; }
+}
+
+@custom-variant short (@media (max-height: 720px));
+@custom-variant short-phone (@media (max-height: 720px) and (orientation: portrait));
+
+@utility wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+@utility section-y { padding-block: clamp(5rem, 11vw, 10rem); }
+@utility display-xl { font-size: clamp(3.1rem, min(8.2vw, 17svh), 8.5rem); line-height: 1.02; letter-spacing: -0.005em; }
+@utility display-lg { font-size: clamp(2.6rem, min(6vw, 11svh), 6rem); line-height: 1.05; }
+@utility display-md { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1.12; }
+
+/* Scroll reveal: only hides content once JS has confirmed it can show it again */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); transition-delay: var(--d, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+dialog.lightbox { max-width: none; max-height: none; width: 100vw; height: 100dvh; background: rgb(11 11 11 / 0.97); color: #fff; }
+dialog.lightbox::backdrop { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
