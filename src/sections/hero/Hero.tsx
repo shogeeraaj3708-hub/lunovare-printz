@@ -31,7 +31,7 @@ const Lines = ({ lines }: { lines: string[] }) => lines.map((l) => <span key={l}
 const Intro = () => (
   <>
     <h1>
-      <span className="mb-5 block font-sans text-sm font-semibold tracking-normal text-accent normal-case sm:text-base">Lunovare Printz: {hero.eyebrow}</span>
+      <span className="mb-5 block font-sans text-sm font-semibold tracking-normal text-accent normal-case sm:text-base">Lunovaré Printz: {hero.eyebrow}</span>
       <span className="display-xl block"><Lines lines={hero.title} /></span>
     </h1>
     <p className="mt-5 max-w-md leading-relaxed text-soft sm:mt-6 sm:text-lg">{hero.text}</p>

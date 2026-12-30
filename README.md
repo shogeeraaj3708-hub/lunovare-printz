@@ -1,4 +1,4 @@
-# Lunovare Printz website
+# Lunovaré Printz website
 
 React, TypeScript, Vite, Tailwind CSS, Three.js (React Three Fiber + Drei) and GSAP. Static site, hosted free on GitHub Pages.
 

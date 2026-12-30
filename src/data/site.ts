@@ -1,6 +1,6 @@
 /** Contact details and site-wide settings. Edit this file first. */
 export const site = {
-  name: 'LUNOVARE PRINTZ',
+  name: 'LUNOVARÉ PRINTZ',
   tagline: 'Custom sportswear. Your identity. Your design.',
 
   /** Digits only, with country code. */
@@ -14,9 +14,9 @@ export const site = {
 }
 
 export const messages = {
-  quote: "Hi Lunovare Printz! I'd like a quotation for custom jerseys.",
-  design: "Hi Lunovare Printz! I'd like to start a custom jersey design.",
-  consultation: "Hi Lunovare Printz! I'd like a free design consultation.",
+  quote: "Hi Lunovaré Printz! I'd like a quotation for custom jerseys.",
+  design: "Hi Lunovaré Printz! I'd like to start a custom jersey design.",
+  consultation: "Hi Lunovaré Printz! I'd like a free design consultation.",
 }
 
 /** Without a number set, WhatsApp opens and asks the visitor to pick a contact. */

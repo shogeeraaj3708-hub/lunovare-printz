@@ -30,7 +30,7 @@ export function Footer() {
     <footer className="border-t border-line bg-ink">
       <div className="wrap grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:py-20">
         <div className="sm:col-span-2 lg:col-span-1">
-          <p className="font-display text-4xl sm:text-5xl">LUNOVARE <span className="text-accent">PRINTZ</span></p>
+          <p className="font-display text-4xl sm:text-5xl">LUNOVARÉ <span className="text-accent">PRINTZ</span></p>
           <p className="mt-4 text-soft">{site.tagline}</p>
         </div>
         <nav aria-label="Footer">
@@ -49,7 +49,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="wrap border-t border-line py-6 text-sm text-soft">© 2026 Lunovare Printz. All Rights Reserved.</div>
+      <div className="wrap border-t border-line py-6 text-sm text-soft">© 2026 Lunovaré Printz. All Rights Reserved.</div>
     </footer>
   )
 }

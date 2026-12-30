@@ -44,7 +44,7 @@ export function Navigation() {
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${scrolled || open ? 'bg-ink' : 'bg-transparent'} ${scrolled && !open ? 'border-b border-line' : 'border-b border-transparent'}`}>
       <div className="wrap flex h-18 items-center justify-between gap-6">
         <a href="#home" onClick={onAnchor('home', () => setOpen(false))} className="font-display text-xl tracking-wide whitespace-nowrap">
-          LUNOVARE <span className="text-accent">PRINTZ</span>
+          LUNOVARÉ <span className="text-accent">PRINTZ</span>
         </a>
         <nav aria-label="Main" className="hidden gap-8 lg:flex">
           {nav.map((n) => (
