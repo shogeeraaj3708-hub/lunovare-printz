@@ -6,12 +6,11 @@ export const site = {
   /** Digits only, with country code. */
   whatsappNumber: '60142479264',
 
-  /** TODO: paste full profile links. Entries left empty show as "Coming soon". */
+  /** Full profile links. Leave a url empty to show "Coming soon". */
   socials: [
-    { label: 'Instagram', url: '' },
-    { label: 'Facebook', url: '' },
-    { label: 'TikTok', url: '' },
-  ],
+    { label: 'Instagram', url: 'https://www.instagram.com/lunovare_prints' },
+    { label: 'TikTok', url: 'https://www.tiktok.com/@lunovar.printz' },
+  ] as { label: string; url: string }[],
 }
 
 export const messages = {

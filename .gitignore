@@ -4,3 +4,5 @@ dist
 .DS_Store
 *.zip
 .claude
+# original photos stay on this computer; optimised copies are in public/images
+our works/

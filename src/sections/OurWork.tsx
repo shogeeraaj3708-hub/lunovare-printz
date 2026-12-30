@@ -37,14 +37,17 @@ export function OurWork() {
           {shown.map((w, i) => (
             <Reveal key={w.src} delay={(i % 3) * 80} className="mb-5 break-inside-avoid">
               <button type="button" onClick={() => setOpen(i)} aria-label={`View ${w.title}: ${w.alt}`} className="group relative block w-full overflow-hidden bg-coal text-left">
-                <img src={asset(w.src)} alt="" width={w.width} height={w.height} loading="lazy" decoding="async"
-                  className="h-auto w-full transition-transform duration-1000 ease-out group-hover:scale-[1.06]" />
-                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-linear-to-t from-black/85 to-transparent p-5 pt-16">
+                <span className="block overflow-hidden">
+                  <img src={asset(w.src)} alt="" width={w.width} height={w.height} loading="lazy" decoding="async"
+                    className="h-auto w-full transition-transform duration-1000 ease-out group-hover:scale-[1.05]" />
+                </span>
+                {/* below the photo, so nobody's jersey is covered */}
+                <span className="flex items-center justify-between gap-4 p-5">
                   <span>
                     <span className="block font-display text-2xl uppercase">{w.title}</span>
-                    <span className="mt-1 block text-sm text-white/80">{w.category}{w.concept && ' · Concept render'}</span>
+                    <span className="mt-1 block text-sm text-soft">{w.category}{w.concept && ' · Concept render'}</span>
                   </span>
-                  <span className="grid size-11 shrink-0 place-items-center border border-white/40 transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-ink">
+                  <span className="grid size-11 shrink-0 place-items-center border border-white/30 transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-ink">
                     <Plus aria-hidden size={20} />
                   </span>
                 </span>
