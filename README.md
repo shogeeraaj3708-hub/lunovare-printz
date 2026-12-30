@@ -46,4 +46,4 @@ Artwork positions are in `src/three/artwork.ts` if the new pattern differs.
 
 ## Concept images
 
-The gallery and close-up images are renders of the 3D jersey, not photographs. They are made by a development-only page: run `npm run dev`, then open `/studio.html?save&shot=work-01,work-02` (about five at a time). Shots are listed in `src/three/studio.tsx`.
+Gallery items marked "Concept render" and the customisation images are renders of the 3D jersey, not photographs. They are made by a development-only page: run `npm run dev`, then open `/studio.html?save&shot=work-01,work-02` (about five at a time). Shots are listed in `src/three/studio.tsx`.

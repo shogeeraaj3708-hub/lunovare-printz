@@ -12,9 +12,9 @@ export function Materials() {
             <Reveal key={m.name} delay={i * 120}>
               <article className="group">
                 <div className="relative overflow-hidden">
-                  <img src={asset(m.image)} alt={m.alt} width={1500} height={1150} loading="lazy" decoding="async"
+                  <img src={asset(m.image)} alt={m.alt} width={1000} height={1000} loading="lazy" decoding="async"
                     className="aspect-[4/3] w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.07]" />
-                  <h3 className="absolute bottom-3 left-5 font-display text-7xl leading-none sm:text-8xl xl:text-9xl">{m.name}</h3>
+                  <h3 className="absolute bottom-3 left-5 font-display text-ink text-7xl leading-none sm:text-8xl xl:text-9xl">{m.name}</h3>
                 </div>
                 <p className="display-md mt-7 font-display text-accent uppercase">{m.role}</p>
                 <p className="mt-3 max-w-xl leading-relaxed text-soft">{m.text}</p>

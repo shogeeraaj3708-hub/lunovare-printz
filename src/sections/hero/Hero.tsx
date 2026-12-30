@@ -76,8 +76,8 @@ function StillHero() {
   return (
     <section id="home">
       <div className={`${row} min-h-svh pt-28 lg:pt-28`}><div>{Intro()}</div>{img('images/hero-front.webp', 'Blank white jersey, front view', true)}</div>
-      <div className={row}><div className="lg:order-2"><Fabric data={hero.eyelet} /></div>{img('images/fabric-eyelet.webp', 'Eyelet fabric close-up')}</div>
-      <div className={row}><div><Fabric data={hero.lycra} /></div>{img('images/fabric-lycra.webp', 'Lycra fabric under tension')}</div>
+      <div className={row}><div className="lg:order-2"><Fabric data={hero.eyelet} /></div>{img('images/material-eyelet.webp', 'Eyelet fabric close-up')}</div>
+      <div className={row}><div><Fabric data={hero.lycra} /></div>{img('images/material-lycra.webp', 'Lycra fabric close-up')}</div>
       <div className={row}><div className="lg:order-2"><Custom still /></div>{img('images/hero-custom.webp', 'Fully customised orange and black jersey')}</div>
       <p className="wrap display-xl pb-24 text-center font-display uppercase">{hero.final}</p>
     </section>

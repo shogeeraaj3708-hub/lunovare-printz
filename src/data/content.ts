@@ -33,17 +33,16 @@ export const steps: { icon: LucideIcon; title: string; text: string; extra?: str
   { icon: Truck, title: 'Delivery to your doorstep', text: 'Your order is securely packaged and shipped nationwide with tracking.' },
 ]
 
-/** Replace the images with real fabric close-up photographs when available. */
 export const materials = [
   {
-    name: 'Eyelet', role: 'Sports performance', image: 'images/fabric-eyelet.webp',
-    alt: 'Close-up render of orange perforated eyelet fabric',
+    name: 'Eyelet', role: 'Sports performance', image: 'images/material-eyelet.webp',
+    alt: 'Close-up of folded white eyelet fabric showing its perforated knit',
     text: 'Eyelet fabric features a perforated construction that promotes airflow and ventilation. Its lightweight feel makes it a popular choice for sports jerseys, team uniforms and activewear.',
     points: ['Breathable structure', 'Air circulation', 'Lightweight feel', 'Sportswear ready'],
   },
   {
-    name: 'Lycra', role: 'Premium comfort', image: 'images/fabric-lycra.webp',
-    alt: 'Close-up render of grey Lycra fabric under tension',
+    name: 'Lycra', role: 'Premium comfort', image: 'images/material-lycra.webp',
+    alt: 'Close-up of folded white Lycra fabric with a fine, smooth rib',
     text: 'Lycra-based fabric offers stretch, flexibility and recovery, providing a comfortable fit and greater freedom of movement.',
     points: ['Stretch & recovery', 'Flexible comfort', 'Comfortable fit', 'Freedom of movement'],
   },
