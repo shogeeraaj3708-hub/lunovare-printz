@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { DECALS, decalRects, drawArtwork, drawDecals, drawSeams, type Design } from './artwork'
 
-const TILE = 256
+const TILE = 512
 type HeightFn = (x: number, y: number) => number
 
 /** Bakes a tileable height function into a normal map, with height kept in alpha. */
@@ -29,13 +29,21 @@ const step = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
-/** Perforated eyelet: staggered holes in a fine knit. */
+/**
+ * Eyelet, modelled on the real cloth (material/Eyelet.webp): a soft, puffy
+ * knit whose yarn parts into brick-laid rows of wide, shallow openings.
+ */
 const eyelet: HeightFn = (x, y) => {
-  let d = 9
-  for (const [cx, cy] of [[0.25, 0.25], [0.75, 0.75]])
-    for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) d = Math.min(d, Math.hypot(x - cx - ox, (y - cy - oy) * 0.9))
-  const knit = 0.86 + 0.08 * Math.sin(x * Math.PI * 2 * 12) * Math.cos(y * Math.PI * 2 * 12)
-  return step(0.105, 0.2, d) * knit
+  const tau = Math.PI * 2
+  const row = Math.cos((y - 0.25) * tau * 2)
+  const brick = Math.cos((x - 0.25) * tau) * Math.cos((y - 0.25) * tau)
+  const part = 0.5 * brick + 0.5 * row // 1 at the heart of an opening, -1 on the fullest yarn
+  const open = step(0.02, 0.86, part)
+  // two-ply loops: five wales by eight courses in each repeat
+  const wale = Math.cos(x * tau * 5)
+  const loop = 0.5 + 0.5 * wale * Math.cos((y * 8 + 0.18 * Math.cos(x * tau * 10)) * tau)
+  const puff = 0.72 - 0.2 * part
+  return Math.min(1, puff + 0.08 * loop - open * (0.3 - 0.14 * loop))
 }
 /** Lycra: smooth, tight vertical knit loops. */
 const lycra: HeightFn = (x, y) => {
@@ -61,7 +69,7 @@ export function createUniforms(design: Design, size: number) {
     uArt: { value: canvasTexture(drawArtwork(design, size)) },
     uDecals: { value: canvasTexture(drawDecals(design, size)) },
     uSeams: { value: canvasTexture(drawSeams(Math.min(size, 2048)), false) },
-    uLycra: { value: normalTile(lycra, 2.2) },
+    uLycra: { value: normalTile(lycra, 4.4) },
     uBlank: { value: new THREE.Color('#e9e7e3') },
     uTint: { value: new THREE.Color(design.base) },
     uColour: { value: 0 }, // 0-1 wipe: blank -> flat team colour
@@ -69,7 +77,6 @@ export function createUniforms(design: Design, size: number) {
     uReveal: { value: new Array<number>(DECAL_COUNT).fill(0) },
     uRects: { value: decalRects().map((r) => new THREE.Vector4(...r)) },
     uFabric: { value: 0 }, // 0 eyelet, 1 lycra
-    
     uStretch: { value: 0 },
   }
 }
@@ -97,9 +104,9 @@ vec3 pullCloth(vec3 p) {
 }`
 
 export function createFabric(uniforms: FabricUniforms) {
-  const normalMap = normalTile(eyelet, 9)
-  // UV (0..1, 0..1) spans 1.8 m x 0.9 m; one eyelet tile is 7 mm of cloth
-  normalMap.repeat.set(1.8 / 0.007, 0.9 / 0.007)
+  const normalMap = normalTile(eyelet, 27)
+  // UV (0..1, 0..1) spans 1.8 m x 0.9 m; one repeat of the knit is 3.8 mm of cloth
+  normalMap.repeat.set(1.8 / 0.0038, 0.9 / 0.0038)
   const mat = new THREE.MeshPhysicalMaterial({
     side: THREE.DoubleSide, vertexColors: true, roughness: 0.78, metalness: 0, normalMap,
     normalScale: new THREE.Vector2(0.8, 0.8), sheen: 0.35, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff'),
@@ -144,9 +151,9 @@ export function createFabric(uniforms: FabricUniforms) {
         cloth = mix(cloth, decal.rgb / max(decal.a, 0.01), decal.a * show);
         cloth *= texture2D(uSeams, vCloth).rgb;
         // holes dissolve into the weave as they shrink below a pixel or two
-        float uDetail = mix(0.22, 1.0, smoothstep(0.3, 0.06, length(fwidth(vNormalMapUv))));
-        float hole = mix(texture2D(normalMap, vNormalMapUv).a / 0.86, 1.0, uFabric);
-        cloth *= mix(1.0, mix(0.1, 1.0, clamp(hole, 0.0, 1.0)), uDetail);
+        float uDetail = mix(0.12, 1.0, smoothstep(0.24, 0.05, length(fwidth(vNormalMapUv))));
+        float hole = mix(smoothstep(0.22, 0.86, texture2D(normalMap, vNormalMapUv).a), 1.0, uFabric);
+        cloth *= mix(1.0, mix(0.58, 1.0, clamp(hole, 0.0, 1.0)), uDetail);
         diffuseColor.rgb *= cloth;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.46, uFabric);')
       .replace('#include <normal_fragment_maps>', /* glsl */ `
@@ -159,7 +166,7 @@ export function createFabric(uniforms: FabricUniforms) {
 }
 
 export function createCollarMaterial() {
-  const normalMap = normalTile(rib, 9)
+  const normalMap = normalTile(rib, 18)
   return new THREE.MeshPhysicalMaterial({
     side: THREE.DoubleSide, vertexColors: true, roughness: 0.8, normalMap, normalScale: new THREE.Vector2(0.9, 0.9), color: '#e9e7e3',
   })

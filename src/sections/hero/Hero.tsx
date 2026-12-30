@@ -118,7 +118,7 @@ function ScrollHero({ onFail }: { onFail: () => void }) {
   const panel = 'absolute inset-0 flex items-end pb-7 md:items-center md:pb-0 portrait:items-end portrait:pb-7 short-phone:bg-[linear-gradient(0deg,#0b0b0b_52%,transparent_74%)]'
   const hidden = `${panel} invisible opacity-0`
   return (
-    <section id="home" ref={root} className="relative h-[760vh] md:h-[900vh]">
+    <section id="home" ref={root} className="relative h-[640vh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_68%_48%,#242424,#0b0b0b)] portrait:bg-[radial-gradient(ellipse_90%_45%_at_50%_32%,#242424,#0b0b0b)]" />
         <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? '' : 'opacity-0'}`} role="img" aria-label="Interactive 3D jersey that rotates and becomes customised as you scroll">

@@ -32,26 +32,14 @@ interface Shot {
 const mk = (base: string, accent: string, dark: string, text: string, collar: string, pattern: Design['pattern'], name: string, number: string, sponsor: string): Design =>
   ({ base, accent, dark, text, collar, pattern, name, number, sponsor })
 
-const navy = mk('#12275c', '#f2b705', '#081433', '#ffffff', '#f2b705', 'chevron', 'PLAYER', '10', 'YOUR SCHOOL')
-const green = mk('#0b5d3b', '#0f8a55', '#04261a', '#ffffff', '#ffffff', 'hoops', 'CAPTAIN', '7', 'YOUR TEAM')
 const mono = mk('#f1efea', '#c9c5bc', '#141414', '#141414', '#141414', 'pinstripe', 'CREW', '01', 'YOUR COMPANY')
-const red = mk('#b3121d', '#e8323c', '#2a0508', '#ffffff', '#2a0508', 'halftone', 'STRIKER', '9', 'YOUR CLUB')
-const teal = mk('#06343b', '#12b5b0', '#7ce0d3', '#ffffff', '#12b5b0', 'waves', 'RUNNER', '21', 'YOUR EVENT')
 const black = mk('#141414', '#ff5a00', '#2b2b2b', '#ffffff', '#ff5a00', 'sash', 'YOUR NAME', '26', 'YOUR BRAND')
 const swatch = (base: string, collar = '#0d0d0d') => mk(base, base, base, '#ffffff', collar, 'plain', '', '', '')
 const dark = '#171717'
 
 const SHOTS: Shot[] = [
-  { name: 'work-01', size: [1200, 1500], design: HERO_DESIGN, rot: [0, -0.35, 0], wall: dark },
-  { name: 'work-02', size: [1500, 1100], design: green, rot: [0.05, 0.5, 0], wall: '#0c2a1e', dist: 2 },
-  { name: 'work-03', size: [1200, 1200], design: navy, rot: [0, 0.18, 0], wall: '#0d1836' },
-  { name: 'work-04', size: [1200, 1600], design: red, rot: [0, Math.PI + 0.3, 0], wall: '#2a0b0d', dist: 2.5 },
   { name: 'work-05', size: [1000, 1550], design: mono, rot: [0, -0.4, 0], wall: '#6f6c67', dist: 2.75 },
-  { name: 'work-06', size: [1200, 1500], design: teal, rot: [0, 0.3, 0], wall: '#0a2327' },
   { name: 'work-07', size: [1200, 1200], design: black, rot: [0, Math.PI - 0.35, 0], wall: '#c44a08' },
-  { name: 'work-08', size: [1500, 1100], design: navy, rot: [0, Math.PI + 0.4, 0], wall: '#0d1836', dist: 1.3, look: [0, 0.12] },
-  { name: 'fabric-eyelet', size: [1500, 1150], design: swatch('#ff5a00'), rot: [0.1, -0.5, 0.25], dist: 0.26, look: [0.02, -0.05], decals: false },
-  { name: 'fabric-lycra', size: [1500, 1150], design: swatch('#9a9ca3'), rot: [0, -0.35, 0], dist: 0.5, look: [0.03, 0.03], decals: false, fabric: 1, stretch: 1 },
   { name: 'detail-badge', size: [1200, 1000], design: HERO_DESIGN, rot: [0, -0.35, 0], dist: 0.42, look: [0.075, 0.17] },
   { name: 'detail-print', size: [1400, 1000], design: HERO_DESIGN, rot: [0, 0.35, 0.1], dist: 0.95, look: [-0.04, -0.14] },
   { name: 'back-blank', size: [1100, 1200], design: { ...black, name: '', number: '' }, rot: [0, Math.PI, 0], dist: 2.05, look: [0, 0], wall: dark },
